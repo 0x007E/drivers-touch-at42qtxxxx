@@ -34,10 +34,9 @@ static void at42qtxxxx_read(unsigned char reg, unsigned char *data, unsigned cha
     twi_start();
     twi_address(AT42QTXXXX_ADDRESS, TWI_WRITE);
     twi_set(reg);
-    twi_stop();
 
     twi_start();
-    twi_address(AT42QTXXXX_ADDRESS, TWI_WRITE);
+    twi_address(AT42QTXXXX_ADDRESS, TWI_READ);
 
     for(unsigned char i=0; i < length; i++)
     {
