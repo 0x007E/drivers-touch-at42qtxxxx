@@ -1,0 +1,77 @@
+name: Build Pipeline
+
+on:
+  push:
+    branches:
+    - main
+  pull_request:
+    branches:
+    - main
+
+env:
+  OUTPUT_FOLDER: "output"
+  
+jobs:
+  pack-library:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository for deployment
+        uses: actions/checkout@v7
+
+      - name: Checkout hal-common repository
+        uses: actions/checkout@v7
+        with:
+          repository: 0x007E/hal-common
+          path: hal-common
+          token: ${{ secrets.GITHUB_TOKEN }}
+          
+      - name: Checkout hal-avr0-twi repository
+        uses: actions/checkout@v7
+        with:
+          repository: 0x007E/hal-avr0-twi
+          path: hal-avr0-twi
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout utils-macros repository
+        uses: actions/checkout@v7
+        with:
+          repository: 0x007E/utils-macros
+          path: utils-macros
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout util-systick repository
+        uses: actions/checkout@v7
+        with:
+          repository: 0x007E/utils-systick
+          path: utils-systick
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prepare library package
+        run: |
+          mkdir -p ./${{ env.OUTPUT_FOLDER }}/hal/common
+          mkdir -p ./${{ env.OUTPUT_FOLDER }}/hal/common/defines
+          mkdir -p ./${{ env.OUTPUT_FOLDER }}/hal/common/enums
+          cp -r ./hal-common/defines/TWI_defines.h ./${{ env.OUTPUT_FOLDER }}/hal/common/defines/
+          cp -r ./hal-common/enums/TWI_enums.h ./${{ env.OUTPUT_FOLDER }}/hal/common/enums/
+
+          mkdir -p ./${{ env.OUTPUT_FOLDER }}/hal/avr0/twi
+          cp -r ./hal-avr0-twi/twi.c ./${{ env.OUTPUT_FOLDER }}/hal/avr0/twi/
+          cp -r ./hal-avr0-twi/twi.h ./${{ env.OUTPUT_FOLDER }}/hal/avr0/twi/
+
+          mkdir -p ./${{ env.OUTPUT_FOLDER }}/utils/macros
+          cp -r ./utils-macros/stringify.h ./${{ env.OUTPUT_FOLDER }}/utils/macros/
+
+          mkdir -p ./${{ env.OUTPUT_FOLDER }}/utils/systick
+          cp -r ./utils-systick/systick.c ./${{ env.OUTPUT_FOLDER }}/utils/systick/
+          cp -r ./utils-systick/systick.h ./${{ env.OUTPUT_FOLDER }}/utils/systick/
+
+          mkdir -p ./${{ env.OUTPUT_FOLDER }}/drivers/touch/at42qtxxxx
+          cp -r ./at42qtxxxx.c ./${{ env.OUTPUT_FOLDER }}/drivers/touch/at42qtxxxx/
+          cp -r ./at42qtxxxx.h ./${{ env.OUTPUT_FOLDER }}/drivers/touch/at42qtxxxx/
+
+      - name: Upload library package
+        uses: actions/upload-artifact@v7
+        with:
+            name: library-package
+            path: ./${{ env.OUTPUT_FOLDER }}
+            retention-days: 1
